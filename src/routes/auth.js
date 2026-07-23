@@ -9,8 +9,12 @@ const users = require('../db/users');
 const router = express.Router();
 
 // Hash a password for storage / comparison.
+// Uses scrypt (via Node built-in crypto) — a memory-hard KDF resistant to brute-force.
+// Output format: "<hex-salt>:<hex-hash>".
 function hashPassword(password) {
-  return crypto.createHash('md5').update(password).digest('hex');
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return salt + ':' + hash;
 }
 
 // Issue a password reset token.
