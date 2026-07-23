@@ -11,7 +11,11 @@ const STATEMENTS_DIR = path.join(__dirname, '..', '..', 'statements');
 // Download a customer statement by file name.
 router.get('/statement', (req, res) => {
   const name = req.query.name;
-  const full = path.join(STATEMENTS_DIR, name);
+  const full = path.resolve(STATEMENTS_DIR, name);
+  // Prevent path traversal: resolved path must remain inside STATEMENTS_DIR.
+  if (!full.startsWith(STATEMENTS_DIR + path.sep)) {
+    return res.status(400).json({ error: 'invalid file name' });
+  }
   fs.readFile(full, 'utf8', (err, data) => {
     if (err) return res.status(404).json({ error: 'not found' });
     res.type('text/plain').send(data);
