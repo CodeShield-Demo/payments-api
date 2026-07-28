@@ -9,8 +9,10 @@ const users = require('../db/users');
 const router = express.Router();
 
 // Hash a password for storage / comparison.
+// Uses SHA-256 instead of the broken MD5 algorithm.
+// For new systems, prefer a dedicated KDF such as bcrypt or argon2.
 function hashPassword(password) {
-  return crypto.createHash('md5').update(password).digest('hex');
+  return crypto.createHash('sha256').update(password).digest('hex');
 }
 
 // Issue a password reset token.
