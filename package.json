@@ -9,9 +9,12 @@
     "test": "node --test"
   },
   "dependencies": {
-    "axios": "^1.6.8",
+    "axios": "^1.6.7",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
     "mysql2": "^3.9.7"
+  },
+  "overrides": {
+    "semver": "5.7.2"
   }
 }
