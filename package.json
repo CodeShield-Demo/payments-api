@@ -9,9 +9,14 @@
     "test": "node --test"
   },
   "dependencies": {
-    "axios": "^1.6.8",
+    "axios": "0.21.1",
     "express": "^4.19.2",
+    "json5": "2.2.1",
     "jsonwebtoken": "^9.0.2",
-    "mysql2": "^3.9.7"
+    "lodash": "4.17.20",
+    "minimist": "1.2.5",
+    "mysql2": "^3.9.7",
+    "postcss": "8.4.5",
+    "semver": "5.7.1"
   }
 }
