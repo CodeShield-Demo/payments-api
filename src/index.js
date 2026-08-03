@@ -22,7 +22,13 @@ app.get('/search', (req, res) => {
   const q = req.query.q || '';
   users.searchByName(q, (err, rows) => {
     if (err) return res.status(500).json({ error: 'search failed' });
-    res.send('<p>Results for ' + q + '</p>' + JSON.stringify(rows || []));
+    const safeQ = String(q)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#x27;');
+    res.send('<p>Results for ' + safeQ + '</p>' + JSON.stringify(rows || []));
   });
 });
 
