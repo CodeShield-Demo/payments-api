@@ -9,8 +9,11 @@ const users = require('../db/users');
 const router = express.Router();
 
 // Hash a password for storage / comparison.
-function hashPassword(password) {
-  return crypto.createHash('md5').update(password).digest('hex');
+// Returns "salt:hash" using scrypt so each hash is unique and brute-force resistant.
+function hashPassword(password, salt) {
+  if (!salt) salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return salt + ':' + hash;
 }
 
 // Issue a password reset token.
