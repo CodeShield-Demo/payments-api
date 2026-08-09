@@ -10,7 +10,7 @@ const router = express.Router();
 
 // Hash a password for storage / comparison.
 function hashPassword(password) {
-  return crypto.createHash('md5').update(password).digest('hex');
+  return crypto.createHash('sha256').update(password).digest('hex');
 }
 
 // Issue a password reset token.
