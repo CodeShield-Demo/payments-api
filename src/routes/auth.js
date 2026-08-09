@@ -8,9 +8,12 @@ const users = require('../db/users');
 
 const router = express.Router();
 
-// Hash a password for storage / comparison.
+// Hash a password for storage / comparison using PBKDF2-SHA-512 with a random salt.
+// Output format: "<hex-salt>:<hex-hash>"
 function hashPassword(password) {
-  return crypto.createHash('md5').update(password).digest('hex');
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.pbkdf2Sync(password, salt, 100000, 64, 'sha512').toString('hex');
+  return salt + ':' + hash;
 }
 
 // Issue a password reset token.

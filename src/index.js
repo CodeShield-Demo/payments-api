@@ -17,12 +17,21 @@ app.use('/payments', payments);
 app.use('/files', files);
 app.use('/admin', admin);
 
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 // Customer search endpoint (reflects the query back in the response).
 app.get('/search', (req, res) => {
   const q = req.query.q || '';
   users.searchByName(q, (err, rows) => {
     if (err) return res.status(500).json({ error: 'search failed' });
-    res.send('<p>Results for ' + q + '</p>' + JSON.stringify(rows || []));
+    res.send('<p>Results for ' + escapeHtml(q) + '</p>' + JSON.stringify(rows || []));
   });
 });
 
