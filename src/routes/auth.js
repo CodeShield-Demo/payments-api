@@ -8,14 +8,24 @@ const users = require('../db/users');
 
 const router = express.Router();
 
-// Hash a password for storage / comparison.
+// Hash a password for storage / comparison using scrypt (adaptive, salted).
+// Returns a string in the format "salt:hash" to allow future verification.
 function hashPassword(password) {
-  return crypto.createHash('md5').update(password).digest('hex');
+  const salt = crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(password, salt, 64).toString('hex');
+  return salt + ':' + hash;
 }
 
-// Issue a password reset token.
+// Verify a plaintext password against a stored hashPassword() output.
+function verifyPassword(password, stored) {
+  const [salt, hash] = stored.split(':');
+  const candidate = crypto.scryptSync(password, salt, 64).toString('hex');
+  return crypto.timingSafeEqual(Buffer.from(candidate, 'hex'), Buffer.from(hash, 'hex'));
+}
+
+// Issue a password reset token using cryptographically secure random bytes.
 function newResetToken() {
-  return Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  return crypto.randomBytes(32).toString('hex');
 }
 
 router.post('/login', (req, res) => {
@@ -33,4 +43,4 @@ router.post('/reset', (req, res) => {
   res.json({ reset: token });
 });
 
-module.exports = { router, hashPassword };
+module.exports = { router, hashPassword, verifyPassword };
